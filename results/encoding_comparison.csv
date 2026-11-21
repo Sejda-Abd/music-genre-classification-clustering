@@ -1,0 +1,6 @@
+,macro_f1,macro_f1,accuracy,accuracy
+encoding,numeric,one-hot,numeric,one-hot
+model,,,,
+Decision Tree,0.239,0.239,0.297,0.297
+Linear SVC,0.304,0.301,0.376,0.369
+Logistic Regression,0.331,0.333,0.374,0.371
