@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<!--
+  Slide deck source. Edit the text below, then rebuild presentation.pdf with:
+      python presentation/build_slides.py
+  (or open this file in Chrome/Edge and print to PDF: landscape, no margins, background graphics on).
+  Every number on the slides comes from the notebook outputs / results/*.csv.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music Analysis with Supervised and Unsupervised Learning</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Calibri", Arial, sans-serif; color: #1d2433; background: #fff;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 13.333in; height: 7.5in; padding: 0.55in 0.75in 0.5in; position: relative;
+           overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+  .slide:last-child { break-after: auto; }
+  h1 { font-size: 34pt; margin: 0 0 0.25in; color: #12355b; font-weight: 600; }
+  h1::after { content: ""; display: block; width: 1.1in; height: 5px; background: #2a9d8f; margin-top: 8px; }
+  .content { flex: 1; display: flex; gap: 0.45in; align-items: center; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  .col.narrow { flex: 0.85; }
+  ul { margin: 0; padding-left: 1.1em; font-size: 21pt; line-height: 1.45; }
+  li { margin-bottom: 0.12in; }
+  li li { font-size: 17pt; margin-bottom: 0.04in; color: #3a4558; }
+  b, strong { color: #12355b; }
+  .hl { color: #c4452d; font-weight: 600; }
+  img { max-width: 100%; max-height: 5.6in; display: block; margin: 0 auto; }
+  .cap { font-size: 12pt; color: #66707f; text-align: center; margin-top: 4px; }
+  table { border-collapse: collapse; font-size: 17pt; margin: 0 auto; }
+  th, td { padding: 7px 16px; border-bottom: 1px solid #cfd6df; text-align: right; }
+  th { background: #12355b; color: #fff; font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+  tr.best td { background: #e3f4f1; font-weight: 600; }
+  .big { font-size: 54pt; font-weight: 700; color: #2a9d8f; line-height: 1; }
+  .stat { text-align: center; }
+  .stat .lbl { font-size: 15pt; color: #3a4558; margin-top: 6px; }
+  .stats { display: flex; gap: 0.5in; justify-content: center; margin: 0.15in 0 0.3in; }
+  .foot { position: absolute; bottom: 0.22in; right: 0.75in; font-size: 11pt; color: #8a93a0; }
+  .src { position: absolute; bottom: 0.22in; left: 0.75in; font-size: 11pt; color: #8a93a0; }
+  /* title slide */
+  .title { background: #12355b; color: #fff; justify-content: center; }
+  .title h1 { color: #fff; font-size: 44pt; max-width: 11in; }
+  .title h1::after { background: #2a9d8f; }
+  .title .sub { font-size: 22pt; color: #cfe3f0; margin-bottom: 0.6in; }
+  .title .who { font-size: 18pt; color: #fff; line-height: 1.6; }
+  .question { font-size: 24pt; font-style: italic; color: #12355b; border-left: 6px solid #2a9d8f;
+              padding: 0.12in 0.25in; margin: 0.1in 0 0.35in; background: #f1f7f8; }
+  .qa { background: #12355b; color: #fff; justify-content: center; align-items: center; text-align: center; }
+  .qa h1 { color: #fff; font-size: 60pt; }
+  .qa h1::after { margin: 10px auto 0; }
+  .qa p { font-size: 20pt; color: #cfe3f0; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <h1>Music Analysis with Supervised and Unsupervised Learning</h1>
+  <div class="sub">Can acoustic features tell music genres apart?</div>
+  <div class="who">Sejida Ben Abdellatif<br>
+    Aprendizagem Automática Aplicada (Applied Machine Learning), Master's in Creative Computing and AI<br>IADE – Universidade Europeia · December 2026</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h1>Problem &amp; objectives</h1>
+  <div class="question">Can acoustic features clearly separate music genres, or do genres overlap in feature space?</div>
+  <div class="content">
+    <div class="col"><ul>
+      <li><b>Supervised:</b> predict 15 genres from 14 track features
+        <ul><li>Logistic Regression · Decision Tree · Linear SVC</li></ul></li>
+      <li><b>Unsupervised:</b> cluster all tracks <i>without</i> labels
+        <ul><li>PCA + K-Means, compare to genres afterwards (ARI, NMI)</li></ul></li>
+    </ul></div>
+  </div>
+  <div class="foot">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h1>Dataset</h1>
+  <div class="content">
+    <div class="col narrow"><ul>
+      <li>Spotify Tracks Dataset (Kaggle), course version</li>
+      <li><b>114,000</b> tracks · <b>114</b> genres · 14 features</li>
+      <li>Energy, danceability, acousticness, loudness, tempo, mode, key …</li>
+      <li>15 broad genres chosen <i>before</i> modelling</li>
+      <li>After cleaning: <b>9,354</b> tracks, latin 262 → ambient 900 (<span class="hl">ratio 3.44</span>)</li>
+    </ul></div>
+    <div class="col"><img src="../figures/02_genre_distribution.png" style="max-height:5.3in">
+      <div class="cap">Tracks per selected genre after cleaning</div></div>
+  </div>
+  <div class="foot">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h1>Preprocessing</h1>
+  <div class="content">
+    <div class="col"><ul>
+      <li>Decimal-comma values fixed (e.g. <code>8,00E-05</code>); explicit → 0/1</li>
+      <li>Missing values: <b>0</b> (explicit <code>dropna</code> before split: 0 rows dropped)</li>
+      <li>Exact duplicates removed: <b>10,997</b> (114,000 → 103,003)</li>
+      <li>Impossible values (tempo = 0, time signature = 0): <b>131</b> removed</li>
+      <li>StandardScaler inside the pipeline, fitted on training data only</li>
+      <li>One-hot for key / time signature: no gain (LogReg macro-F1 0.333 vs 0.331) → kept numeric</li>
+    </ul></div>
+  </div>
+  <div class="foot">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h1>The ambiguous-duplicate problem</h1>
+  <div class="content">
+    <div class="col"><ul>
+      <li>Same track, <b>identical features</b>, <span class="hl">different genre labels</span> (one copy per playlist)</li>
+      <li><b>13,890</b> feature vectors carry 2+ genres → <b>33,397</b> rows (32.5 % of all tracks)</li>
+      <li>In our 15 genres: <b>1,945</b> rows → <b>all copies removed</b> (11,299 → 9,354)</li>
+      <li>Why it matters
+        <ul><li>Leakage: copies would land in train <i>and</i> test (now 0 shared test rows)</li>
+            <li>Accuracy ceiling with them kept: <b>0.908</b> (now 1.000)</li>
+            <li>Hits latin (592 → 262) and reggae (638 → 372) hardest</li></ul></li>
+    </ul></div>
+  </div>
+  <div class="foot">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h1>Supervised approach &amp; class weighting</h1>
+  <div class="content">
+    <div class="col narrow"><ul>
+      <li>Stratified 80/20 split (7,483 / 1,871), seed 42</li>
+      <li>LogReg (max_iter 1000) · Linear SVC (C = 1) · Tree (depth 5)</li>
+      <li><code>class_weight="balanced"</code>: every genre counts equally, matching <b>macro-F1</b></li>
+    </ul></div>
+    <div class="col">
+      <table>
+        <tr><th>Macro-F1</th><th>none</th><th>balanced</th></tr>
+        <tr><td>Logistic Regression</td><td>0.326</td><td><b>0.331</b></td></tr>
+        <tr><td>Linear SVC</td><td>0.278</td><td><b>0.304</b></td></tr>
+        <tr><td>Decision Tree</td><td>0.208</td><td><b>0.239</b></td></tr>
+      </table>
+      <div class="cap">Same split, with vs without weighting (LogReg accuracy 0.392 → 0.374)</div>
+    </div>
+  </div>
+  <div class="foot">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h1>Classification results</h1>
+  <div class="content" style="flex-direction:column; justify-content:center; gap:0.2in">
+    <table>
+      <tr><th>Model</th><th>Accuracy</th><th>Balanced acc.</th><th>Macro-F1</th><th>Train macro-F1</th></tr>
+      <tr class="best"><td>Logistic Regression</td><td>0.374</td><td>0.341</td><td>0.331</td><td>0.350</td></tr>
+      <tr><td>Linear SVC</td><td>0.376</td><td>0.331</td><td>0.304</td><td>0.313</td></tr>
+      <tr><td>Decision Tree</td><td>0.297</td><td>0.267</td><td>0.239</td><td>0.258</td></tr>
+    </table>
+    <ul style="margin-top:0.15in">
+      <li>Well above chance (1/15 ≈ 0.067), far from usable</li>
+      <li>Train ≈ test → <b>underfitting</b>: the limit is the features, not the model</li>
+    </ul>
+  </div>
+  <div class="foot">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h1>Where the model fails</h1>
+  <div class="content">
+    <div class="col narrow"><ul>
+      <li>Best F1: <b>ambient 0.64</b>, classical 0.62, metal 0.55</li>
+      <li>Worst F1: <span class="hl">rock 0.05</span>, blues 0.12, latin 0.16, pop 0.19</li>
+      <li>Errors follow musical similarity
+        <ul><li>classical → ambient 24 %</li><li>punk → metal 25 %</li><li>rock → punk 22 %, country 20 %</li></ul></li>
+    </ul></div>
+    <div class="col"><img src="../figures/03_confusion_matrix_logistic_regression.png" style="max-height:5.7in"></div>
+  </div>
+  <div class="foot">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h1>Clustering approach</h1>
+  <div class="content">
+    <div class="col narrow"><ul>
+      <li>All <b>102,872</b> tracks, 114 genres, 14 standardised features</li>
+      <li>Genre <i>not</i> used, only for interpretation afterwards</li>
+      <li>PCA: 2 components explain only <b>32.2 %</b>
+        <ul><li>PC1: loud/energetic ↔ acoustic</li><li>PC2: danceable/positive ↔ long/instrumental</li></ul></li>
+      <li>K-Means, k = 2…15, n_init = 10</li>
+    </ul></div>
+    <div class="col"><img src="../figures/06_kmeans_clusters_pca.png" style="max-height:5.5in">
+      <div class="cap">K-Means (k = 9) in PCA space</div></div>
+  </div>
+  <div class="foot">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h1>Choosing k</h1>
+  <div class="content" style="flex-direction:column; gap:0.15in">
+    <img src="../figures/05_elbow_silhouette.png" style="max-height:3.4in">
+    <ul style="align-self:stretch">
+      <li>No clear elbow; silhouette best at k = 3 (0.205), but too coarse for 114 genres</li>
+      <li>Local peak at <b>k = 9 (0.139)</b>; from k = 12, clusters with only 0.1 % of tracks</li>
+      <li>All silhouettes &lt; 0.21 → <span class="hl">no strong natural groups</span></li>
+    </ul>
+  </div>
+  <div class="foot">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h1>What the clusters are</h1>
+  <div class="content">
+    <div class="col narrow"><ul>
+      <li><b>8</b> spoken word: speechiness 0.86, 80.8 % comedy</li>
+      <li><b>6</b> quiet acoustic-instrumental: new-age, ambient, sleep</li>
+      <li><b>0</b> long instrumental electronic: techno</li>
+      <li><b>2</b> live recordings · <b>1</b> explicit tracks</li>
+      <li><b>3 vs 4</b> split by <i>mode</i> (major/minor) only</li>
+    </ul></div>
+    <div class="col"><img src="../figures/07_cluster_profiles_heatmap.png" style="max-height:5.4in">
+      <div class="cap">Standardised cluster centroids (k = 9)</div></div>
+  </div>
+  <div class="foot">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h1>Clusters vs genres</h1>
+  <div class="stats">
+    <div class="stat"><div class="big">0.015</div><div class="lbl">ARI (k = 9)</div></div>
+    <div class="stat"><div class="big">0.151</div><div class="lbl">NMI (k = 9)</div></div>
+    <div class="stat"><div class="big">11.8 %</div><div class="lbl">largest genre share<br>outside the comedy cluster</div></div>
+  </div>
+  <ul>
+    <li>Clusters are <b>sound types</b> that cut across genres</li>
+    <li>Acoustic-only features (k = 7): ARI 0.016, NMI 0.168, slightly better</li>
+  </ul>
+  <div class="foot">12</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h1>Limitations &amp; next steps</h1>
+  <div class="content">
+    <div class="col"><ul>
+      <li>Playlist labels overlap; removing ambiguous songs drops the hardest cases</li>
+      <li>Exact-match duplicates only; no track IDs for near-duplicates</li>
+      <li>14 summary features miss timbre, lyrics, language</li>
+      <li>No tuning or cross-validation; single split</li>
+    </ul></div>
+    <div class="col"><ul>
+      <li>CV + tuning, ensembles (RF, boosting)</li>
+      <li>Richer audio (MFCC / embeddings), lyrics</li>
+      <li>Multi-label genres</li>
+      <li>GMM / HDBSCAN, mixed-type distances</li>
+    </ul></div>
+  </div>
+  <div class="foot">13</div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <h1>Conclusion</h1>
+  <div class="content">
+    <div class="col"><ul>
+      <li>Genres separate only at the <b>acoustic extremes</b> (ambient, classical, metal, comedy)</li>
+      <li>Best classifier: Logistic Regression, <b>macro-F1 0.331</b>, accuracy 0.374</li>
+      <li>Clusters ≠ genres: <b>ARI 0.015</b></li>
+      <li>Genre is only <span class="hl">partly an acoustic property</span></li>
+    </ul></div>
+  </div>
+  <div class="foot">14</div>
+</section>
+
+<!-- 15 -->
+<section class="slide qa">
+  <h1>Questions?</h1>
+  <p>Code, figures and results: notebooks/music_analysis.ipynb · results/ · figures/</p>
+</section>
+
+</body>
+</html>

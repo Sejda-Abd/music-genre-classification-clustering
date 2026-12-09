@@ -14,6 +14,12 @@ without using genre labels.
 Central question: *Can acoustic features clearly separate music genres, or do
 different genres show significant overlap in the feature space?*
 
+## Deliverables
+
+- [Report (PDF)](report.pdf) – academic report, source: [`report/report.md`](report/report.md)
+- [Presentation (PDF)](presentation.pdf) – slide deck, source: [`presentation/slides.html`](presentation/slides.html)
+- [Speaker notes](presentation_notes.md) – script and timings for the presentation
+
 ## Dataset
 
 - **File used:** `data/spotify.csv` (modified version provided by the course)
@@ -64,6 +70,19 @@ To execute it from the project root with Jupyter:
 .venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace notebooks/music_analysis.ipynb
 ```
 
+### Rebuilding the report and slides
+
+`report.pdf` and `presentation.pdf` are generated from their sources with headless
+Google Chrome or Microsoft Edge. The report build also needs the `markdown` package,
+listed in `report/requirements-build.txt` (kept separate from the analysis
+requirements):
+
+```bash
+pip install -r report/requirements-build.txt
+python report/build_report.py          # report/report.md      -> report.pdf
+python presentation/build_slides.py    # presentation/slides.html -> presentation.pdf
+```
+
 ### Python script
 
 From the project root:
@@ -90,8 +109,11 @@ project/
 │   └── music_analysis.py
 ├── figures/        # all figures used in the report
 ├── results/        # result tables (CSV)
+├── report/         # report source (Markdown) + build script
+├── presentation/   # slide source (HTML)
 ├── report.pdf
-└── presentation.pdf
+├── presentation.pdf
+└── presentation_notes.md
 ```
 
 ## Expected outputs
@@ -109,7 +131,8 @@ project/
 - `10_kmeans_acoustic_only_pca.png` – clusters in PCA space (extension)
 
 **Tables (`results/`)**
-- `supervised_metrics.csv`, `encoding_comparison.csv`
+- `supervised_metrics.csv`, `encoding_comparison.csv`, `class_weight_comparison.csv`
+- `ambiguous_duplicates.csv`
 - `kmeans_k_selection.csv`, `kmeans_k_selection_acoustic_only.csv`
 - `cluster_profiles_k9.csv`, `cluster_profiles_acoustic_k7.csv`
 - `genre_by_cluster_k9.csv`, `ari_nmi_comparison.csv`
@@ -124,5 +147,7 @@ project/
 
 ## Authors
 
-- [Sejida Ben Abdellatif] – []
+- Sejida Ben Abdellatif (IADE – Universidade Europeia)
+
+Course: Aprendizagem Automática Aplicada (Applied Machine Learning), Master's in Creative Computing and AI
 # music-genre-classification-clustering

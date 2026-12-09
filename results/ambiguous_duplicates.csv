@@ -1,0 +1,4 @@
+,rows,feature vectors with 2+ genres,rows in those vectors,accuracy ceiling
+all 114 genres (clustering data),102872.0,13890.0,33397.0,0.8104
+"15 selected genres, before step 13",11299.0,910.0,1945.0,0.9084
+"15 selected genres, after step 13",9354.0,0.0,0.0,1.0

@@ -248,6 +248,35 @@ print(df_model["track_genre"].value_counts())
 # %%
 
 
+# 13b. Ambiguous duplicates: how many, and what they imply for evaluation
+# (uses df = all 114 genres after exact-duplicate and invalid-value removal)
+all_features = [c for c in df.columns if c != "track_genre"]
+
+def ambiguity_summary(data):
+    groups = data.groupby(all_features)["track_genre"]
+    n_genres = groups.transform("nunique")
+    # Best possible accuracy for ANY classifier that only sees the features:
+    # inside a group of identical feature vectors it can predict only one label.
+    max_count = data.groupby(all_features + ["track_genre"]).size().groupby(level=all_features).max()
+    return {
+        "rows": len(data),
+        "feature vectors with 2+ genres": int((groups.nunique() > 1).sum()),
+        "rows in those vectors": int((n_genres > 1).sum()),
+        "accuracy ceiling": round(max_count.sum() / len(data), 4),
+    }
+
+df_selected_raw = df[df["track_genre"].isin(selected_genres)]
+ambiguity_df = pd.DataFrame({
+    "all 114 genres (clustering data)": ambiguity_summary(df),
+    "15 selected genres, before step 13": ambiguity_summary(df_selected_raw),
+    "15 selected genres, after step 13": ambiguity_summary(df_model),
+}).T
+display(ambiguity_df)
+
+
+# %%
+
+
 # 14. Class imbalance check
 genre_counts = df_model["track_genre"].value_counts().sort_values()
 genre_proportions = df_model["track_genre"].value_counts(normalize=True).sort_values()
@@ -281,6 +310,14 @@ feature_columns = [
     "instrumentalness", "liveness", "valence", "tempo", "time_signature"
 ]
 
+# Explicit missing-value step on the features and the target used for modelling
+# (runs BEFORE the train/test split, so no row with a missing value can reach a model)
+rows_before_na = len(df_model)
+df_model = df_model.dropna(subset=feature_columns + ["track_genre"])
+print("Rows before dropna:", rows_before_na)
+print("Rows after dropna: ", len(df_model))
+print("Rows dropped (missing values):", rows_before_na - len(df_model))
+
 X = df_model[feature_columns]
 y = df_model["track_genre"]
 
@@ -300,7 +337,21 @@ split_check = pd.DataFrame({
 })
 print(split_check)
 
+# class_weight="balanced": the 15 classes are imbalanced (latin 262 vs ambient 900 tracks,
+# ratio 3.44, see step 14). Weights n_samples / (n_classes * n_class) make every genre count
+# equally in the loss, which matches our main metric (macro-F1). Evidence: step 16b.
 class_weight = "balanced"
+
+
+# %%
+
+
+# 15a. Duplicate / leakage check after the split
+# Does any test-set feature vector also appear (identically) in the training set?
+train_keys = set(map(tuple, X_train.to_numpy()))
+test_in_train = sum(tuple(r) in train_keys for r in X_test.to_numpy())
+print("Duplicate feature vectors left in df_model:", df_model.duplicated(subset=feature_columns).sum())
+print("Test rows whose exact feature vector is also in the training set:", test_in_train)
 
 
 # %%
@@ -317,7 +368,7 @@ from sklearn.metrics import (
     precision_score, recall_score, classification_report
 )
 
-def build_models():
+def build_models(class_weight=class_weight):
     return {
         "Logistic Regression": Pipeline([
             ("scaler", StandardScaler()),
@@ -362,6 +413,29 @@ for name, model in models.items():
 
 results_df = pd.DataFrame(results).sort_values("macro_f1", ascending=False)
 display(results_df)
+
+
+# %%
+
+
+# 16b. Evidence for class_weight="balanced": same models, same split, with vs without weighting
+weight_comparison = []
+for cw in [None, "balanced"]:
+    for name, model in build_models(cw).items():
+        model.fit(X_train, y_train)
+        pred = model.predict(X_test)
+        weight_comparison.append({
+            "model": name,
+            "class_weight": "balanced" if cw else "none",
+            "macro_f1": f1_score(y_test, pred, average="macro", zero_division=0),
+            "accuracy": accuracy_score(y_test, pred),
+            "min_class_recall": recall_score(y_test, pred, average=None, zero_division=0).min(),
+        })
+
+weight_comparison_df = pd.DataFrame(weight_comparison).pivot(
+    index="model", columns="class_weight", values=["macro_f1", "accuracy", "min_class_recall"]
+).round(3)
+display(weight_comparison_df)
 
 
 # %%
@@ -741,6 +815,8 @@ os.makedirs("../results", exist_ok=True)
 
 results_df.to_csv("../results/supervised_metrics.csv", index=False)
 comparison_df.to_csv("../results/encoding_comparison.csv")
+weight_comparison_df.to_csv("../results/class_weight_comparison.csv")
+ambiguity_df.to_csv("../results/ambiguous_duplicates.csv")
 scores_df.to_csv("../results/kmeans_k_selection.csv", index=False)
 scores_ac_df.to_csv("../results/kmeans_k_selection_acoustic_only.csv", index=False)
 cluster_profile.to_csv("../results/cluster_profiles_k9.csv")
